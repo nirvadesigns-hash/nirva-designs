@@ -1,0 +1,39 @@
+---
+// Visible FAQs. Pair with faqSchema() in the page's schema prop.
+interface Props {
+  faqs: { question: string; answer: string }[];
+  heading?: string;
+  eyebrow?: string;
+}
+const { faqs, heading = 'Questions, answered.', eyebrow = 'FAQs' } = Astro.props;
+---
+
+<div class="faq story">
+  <div>
+    <span class="eyebrow">{eyebrow}</span>
+    <h2>{heading}</h2>
+    <p class="muted">Something else on your mind? <a href="/contact" class="link">Ask us directly ↗</a></p>
+  </div>
+  <div>
+    {
+      faqs.map((f, i) => (
+        <details open={i === 0}>
+          <summary><h3>{f.question}</h3></summary>
+          <p>{f.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .faq h2 { margin-bottom: 24px; }
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 24px 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); margin: 0; }
+  summary::after { content: '+'; font-size: 1.5rem; font-weight: 300; line-height: 1; transition: transform 0.3s var(--ease); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 24px; color: var(--muted); max-width: 62ch; }
+</style>

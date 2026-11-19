@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { getPosts } from '../../lib/content';
+import { absoluteUrl, breadcrumbSchema, orgId } from '../../lib/seo';
+
+const posts = await getPosts();
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Journal', path: '/journal' },
+];
+const blogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Nirva Designs Journal',
+  url: absoluteUrl('/journal'),
+  publisher: { '@id': orgId },
+  blogPost: posts.map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    url: absoluteUrl(`/journal/${p.id}`),
+    datePublished: p.data.publishedDate.toISOString(),
+  })),
+};
+---
+
+<BaseLayout
+  title="Journal | Home Design, Planning & Approvals Advice for Sydney"
+  description="Practical advice from Nirva Designs on designing custom homes, duplexes and childcare centres in Sydney, including DA and CDC approvals and planning rules."
+  schema={[breadcrumbSchema(crumbs), blogSchema]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">Journal</span>
+    <h1>Ideas worth bringing home.</h1>
+    <p class="lede">Practical guidance on designing, approving and building homes, developments and childcare centres in Sydney.</p>
+  </div>
+
+  <section class="list">
+    <div class="wrap">
+      {
+        posts.length ? (
+          <div class="posts">
+            {posts.map((p) => <PostCard post={p} headingLevel="h2" />)}
+          </div>
+        ) : (
+          <p class="muted">New articles are coming soon.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .list { padding-bottom: var(--section); }
+  .posts { display: grid; gap: 64px 30px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .posts { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .posts { grid-template-columns: repeat(3, 1fr); } }
+</style>

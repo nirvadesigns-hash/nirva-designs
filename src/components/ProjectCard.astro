@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { sectorLabel } from '../data/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Image proportion — lets grids vary rhythm like an editorial layout. */
+  ratio?: string;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+const { project, ratio = '1.18 / 1', headingLevel: H = 'h3', sizes = '(min-width: 900px) 50vw, 100vw' } = Astro.props;
+const { data } = project;
+---
+
+<article class="pcard" data-sector={data.sector} data-reveal>
+  <a href={`/projects/${project.id}`} class="pcard__link">
+    <div class="pcard__media" style={`aspect-ratio:${ratio}`}>
+      <Image src={data.heroImage} alt={data.heroAlt} widths={[600, 900, 1300, 1800]} sizes={sizes} loading="lazy" />
+    </div>
+    <div class="pcard__info">
+      <H class="pcard__title">{data.title}</H>
+      <p class="pcard__type">{data.suburb}<br />{sectorLabel(data.sector)}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .pcard__link { display: block; }
+  .pcard__media { overflow: hidden; background: var(--deep); }
+  .pcard__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .pcard__link:hover .pcard__media :global(img) { transform: scale(1.035); }
+  .pcard__info { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 14px; }
+  .pcard__title { font-size: clamp(1.4rem, 2vw, 1.6rem); letter-spacing: -0.02em; margin: 0; }
+  .pcard__type { margin: 0; font-size: 11px; line-height: 1.6; text-align: right; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+</style>

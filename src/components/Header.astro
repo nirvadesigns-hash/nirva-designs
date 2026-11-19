@@ -1,0 +1,171 @@
+---
+import Logo from './Logo.astro';
+import { nav, site } from '../data/site';
+import { services } from '../data/services';
+
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  path === href || path.startsWith(`${href}/`) || (href === '/services' && services.some((s) => path === `/${s.slug}`));
+---
+
+<header class:list={['header', { 'header--overlay': overlay }]} data-header>
+  <div class="header__inner">
+    <a href="/" class="header__logo" aria-label="Nirva Designs — home">
+      <Logo />
+    </a>
+
+    <nav class="header__nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a class="header__phone" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+      <a class="header__cta" href="/contact">Start your project ↗</a>
+      <button class="header__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="visually-hidden">Menu</span>
+        <span class="bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden data-menu>
+    <ul>
+      {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+    </ul>
+    <ul class="mobile-menu__sub">
+      {services.map((s) => <li><a href={`/${s.slug}`}>{s.navLabel}</a></li>)}
+    </ul>
+    <div class="mobile-menu__foot">
+      <a class="btn btn--dark" href="/contact">Start your project ↗</a>
+      <a class="btn btn--outline" href={`tel:${site.phoneHref}`}>Call {site.phone}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    header.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    color: var(--ink);
+    transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .header--overlay {
+    color: #fff;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+  }
+  .header.is-scrolled,
+  .header.is-open {
+    background: rgba(245, 242, 236, 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+    transition: height 0.35s var(--ease);
+  }
+  .is-scrolled .header__inner { height: 64px; }
+  .header__logo { flex: none; }
+
+  .header__nav { display: none; margin-inline: auto; }
+  .header__nav ul { display: flex; gap: 34px; list-style: none; margin: 0; padding: 0; }
+  .header__nav a, .header__cta, .header__phone { font-size: 14px; position: relative; padding-block: 6px; }
+  .header__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transition: right 0.35s var(--ease);
+  }
+  .header__nav a:hover::after,
+  .header__nav a[aria-current='page']::after { right: 0; }
+
+  .header__actions { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+  .header__phone { display: none; opacity: 0.8; }
+  .header__cta { display: none; white-space: nowrap; border-bottom: 1px solid currentColor; }
+
+  .header__toggle { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; margin-right: -10px; }
+  .bars, .bars::before, .bars::after {
+    display: block; width: 24px; height: 1.5px; background: currentColor;
+    transition: transform 0.3s var(--ease), background 0.3s;
+  }
+  .bars { position: relative; }
+  .bars::before, .bars::after { content: ''; position: absolute; left: 0; }
+  .bars::before { top: -7px; }
+  .bars::after { top: 7px; }
+  [aria-expanded='true'] .bars { background: transparent; }
+  [aria-expanded='true'] .bars::before { transform: translateY(7px) rotate(45deg); }
+  [aria-expanded='true'] .bars::after { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 64px 0 0 0;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 24px var(--gutter) 32px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu > ul:first-child li { border-bottom: 1px solid var(--line); }
+  .mobile-menu > ul:first-child a { display: block; padding: 16px 0; font-family: var(--font-display); font-size: 2rem; letter-spacing: -0.02em; }
+  .mobile-menu__sub { display: grid; gap: 10px; }
+  .mobile-menu__sub a { color: var(--muted); }
+  .mobile-menu__foot { display: grid; gap: 10px; margin-top: auto; }
+
+  @media (min-width: 960px) {
+    .header__nav { display: block; }
+    .header__cta { display: inline; }
+    .header__actions { margin-left: 0; }
+    .header__toggle { display: none; }
+    .mobile-menu { display: none !important; }
+  }
+  @media (min-width: 1280px) {
+    .header__phone { display: inline; }
+  }
+</style>

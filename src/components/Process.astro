@@ -1,0 +1,25 @@
+---
+import { process } from '../data/testimonials';
+---
+
+<ol class="process">
+  {
+    process.map((p) => (
+      <li>
+        <span class="process__n">{p.step}</span>
+        <h3>{p.title}</h3>
+        <p>{p.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .process { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 40px 1fr; gap: 6px 20px; padding: 26px 0; border-top: 1px solid var(--line); }
+  @media (min-width: 720px) { li { grid-template-columns: 70px 1fr 2fr; gap: 25px; } }
+  .process__n { color: var(--muted); font-size: 14px; }
+  h3 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 1.95rem); }
+  p { margin: 0; color: var(--muted); grid-column: 2; }
+  @media (min-width: 720px) { p { grid-column: auto; } }
+</style>

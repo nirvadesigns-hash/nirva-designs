@@ -1,0 +1,142 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { getPosts, formatDate, postCategoryLabel } from '../../lib/content';
+import { absoluteUrl, breadcrumbSchema, faqSchema, orgId } from '../../lib/seo';
+import { serviceBySector } from '../../data/services';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, related: posts.filter((p) => p.id !== post.id).slice(0, 3) },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  related: CollectionEntry<'posts'>[];
+}
+const { post, related } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const ogImage = await getImage({ src: data.coverImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const service = serviceBySector(data.category);
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Journal', path: '/journal' },
+  { name: data.title, path: `/journal/${post.id}` },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.excerpt,
+  image: absoluteUrl(ogImage.src),
+  datePublished: data.publishedDate.toISOString(),
+  dateModified: (data.updatedDate ?? data.publishedDate).toISOString(),
+  author: data.author === 'Nirva Designs' ? { '@id': orgId } : { '@type': 'Person', name: data.author },
+  publisher: { '@id': orgId },
+  mainEntityOfPage: absoluteUrl(`/journal/${post.id}`),
+  inLanguage: 'en-AU',
+};
+---
+
+<BaseLayout
+  title={data.seo.title ?? data.title}
+  description={data.seo.description ?? data.excerpt}
+  image={ogImage.src}
+  imageAlt={data.coverAlt}
+  type="article"
+  publishedTime={data.publishedDate}
+  schema={[articleSchema, breadcrumbSchema(crumbs), faqSchema(data.faq)]}
+>
+  <article>
+    <header class="wrap page-hero article-head">
+      <Breadcrumbs items={crumbs} />
+      <span class="eyebrow">{postCategoryLabel[data.category]}</span>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.excerpt}</p>
+      <p class="byline">
+        By {data.author} · <time datetime={data.publishedDate.toISOString()}>{formatDate(data.publishedDate)}</time>
+        {data.updatedDate && <> · Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></>}
+      </p>
+    </header>
+
+    <div class="wrap article-cover">
+      <Image src={data.coverImage} alt={data.coverAlt} widths={[800, 1400, 2000]} sizes="(min-width: 1360px) 1360px, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+
+    <div class="wrap article-body">
+      <div class="prose">
+        <Content />
+
+        {
+          data.faq.length > 0 && (
+            <section class="article-faq" aria-labelledby="faq-title">
+              <h2 id="faq-title">Quick answers</h2>
+              {data.faq.map((f) => (
+                <div>
+                  <h3>{f.question}</h3>
+                  <p>{f.answer}</p>
+                </div>
+              ))}
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="article-aside">
+        <div class="aside-card">
+          <span class="eyebrow">Talk to a designer</span>
+          <p>Get advice specific to your site with a free initial conversation.</p>
+          <a href="#start" class="btn btn--dark">Start your project ↗</a>
+          {service && <a href={`/${service.slug}`} class="link">{service.navLabel} services ↗</a>}
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <CtaSection defaultType={service?.sector} />
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Keep reading.</h2>
+            <a href="/journal" class="link">All articles ↗</a>
+          </div>
+          <div class="related">
+            {related.map((p) => <PostCard post={p} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-head { max-width: 1100px; }
+  .article-head h1 { font-size: clamp(2.8rem, 6.5vw, 5.6rem); max-width: 18ch; }
+  .byline { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 28px; }
+  .article-cover { aspect-ratio: 16 / 8; }
+  .article-cover :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .article-body { display: grid; gap: 56px; padding-block: clamp(64px, 8vw, 110px); }
+  @media (min-width: 1000px) { .article-body { grid-template-columns: minmax(0, 2fr) 1fr; gap: 100px; } }
+  .article-aside { align-self: start; }
+  @media (min-width: 1000px) { .article-aside { position: sticky; top: 100px; } }
+  .aside-card { background: var(--deep); padding: 36px; display: grid; gap: 18px; justify-items: start; }
+  .aside-card p { margin: 0; color: var(--muted); }
+  .aside-card .eyebrow { margin: 0; }
+  .article-faq { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .article-faq h3 { font-size: 1.4rem; margin-top: 1.2em; }
+  .related { display: grid; gap: 56px 30px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .related { grid-template-columns: repeat(3, 1fr); } }
+</style>

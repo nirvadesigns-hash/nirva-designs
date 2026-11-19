@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nirva-designs",
+  "compatibility_date": "2026-09-17",
+  "assets": {
+    // The Worker runs before static files are served, so the preview password
+    // in src/middleware.ts protects every page, not just server routes.
+    // Safe to keep after launch: the middleware does nothing without SITE_PASSWORD.
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true }
+}

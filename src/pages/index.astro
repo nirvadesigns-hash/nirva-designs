@@ -1,0 +1,249 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import ServiceRows from '../components/ServiceRows.astro';
+import Process from '../components/Process.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { getProjects, getPosts, statusLabel } from '../lib/content';
+import { faqSchema } from '../lib/seo';
+import { site, sectorLabel } from '../data/site';
+
+import heroImg from '../assets/site/hero.jpg';
+import studioImg from '../assets/site/studio.jpg';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const ordered = [...featured, ...projects.filter((p) => !p.data.featured)];
+const [spotlight, ...rest] = ordered;
+const grid = rest.slice(0, 3);
+const posts = (await getPosts()).slice(0, 3);
+
+// Staggered editorial grid: each card gets its own proportion.
+const gridRatios = ['1.18 / 1', '0.92 / 1', '1.55 / 1'];
+
+const faqs = [
+  {
+    question: 'What does Nirva Designs do?',
+    answer:
+      'Nirva Designs is a Sydney building design studio. We design custom homes, renovations and extensions, duplexes and townhouses, childcare centres and interiors, and we manage DA and CDC approvals through to construction documentation.',
+  },
+  {
+    question: 'Do you offer a free initial consultation?',
+    answer:
+      'Yes. We start with a free conversation to understand your site, brief, budget and timing, and then provide a clear, fixed-fee proposal.',
+  },
+  {
+    question: 'Which parts of Sydney do you work in?',
+    answer: `We work across ${site.areasServed.slice(1).join(', ')} and the rest of Greater Sydney.`,
+  },
+  {
+    question: 'Can you help with council approvals?',
+    answer:
+      'Yes. We recommend the fastest suitable pathway, either a Complying Development Certificate (CDC) or a Development Application (DA), and prepare and manage the application through to approval.',
+  },
+];
+---
+
+<BaseLayout
+  title="Custom Home, Duplex & Childcare Design Sydney | Nirva Designs"
+  description="Nirva Designs is a Sydney building design studio creating custom homes, duplexes, townhouses, childcare centres and interiors. Free initial conversation. DA & CDC approvals."
+  overlayHeader
+  schema={[faqSchema(faqs)]}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <Image src={heroImg} alt="Contemporary Sydney home designed by Nirva Designs" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="hero__img" />
+    <div class="wrap hero__content">
+      <p class="hero__kicker">Sydney building design studio</p>
+      <h1>
+        Designs for<br />better living.
+        <span class="visually-hidden"> Custom homes, duplexes, townhouses, childcare centres and interiors in Sydney.</span>
+      </h1>
+      <p class="hero__lede">Thoughtful homes and places shaped around your site, your lifestyle and the way you want to live.</p>
+      <div class="hero__actions">
+        <a class="link" href="/projects">Explore our work ↗</a>
+        <a class="link" href="/contact">Start your project ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section intro">
+    <div class="wrap story">
+      <div>
+        <span class="eyebrow">The Nirva approach</span>
+        <h2 class="intro__title">Design is more than how a home looks.</h2>
+      </div>
+      <div class="intro__copy">
+        <p>It is how light enters in the morning. How your family moves through the house. How spaces connect. How the home feels years after it is finished.</p>
+        <p>At Nirva Designs, we create homes and places for children that balance design quality with everyday life, and we guide you clearly through approvals.</p>
+        <a class="link" href="/studio">Discover the studio ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED WORK -->
+  {
+    spotlight && (
+      <section class="work" aria-labelledby="work-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Selected work</span>
+              <h2 id="work-title">Projects with a point of view.</h2>
+            </div>
+            <a class="link" href="/projects">View all projects ↗</a>
+          </div>
+
+          <a class="featured" href={`/projects/${spotlight.id}`} data-reveal>
+            <div class="featured__media">
+              <Image src={spotlight.data.heroImage} alt={spotlight.data.heroAlt} widths={[800, 1200, 1800]} sizes="(min-width: 900px) 58vw, 100vw" loading="lazy" />
+            </div>
+            <div class="featured__copy">
+              <span class="eyebrow">{spotlight.data.suburb} · Sydney</span>
+              <h3>{spotlight.data.title}</h3>
+              <p>{spotlight.data.summary}</p>
+              <div class="featured__meta">
+                <span>{sectorLabel(spotlight.data.sector)}</span>
+                <span>{statusLabel[spotlight.data.status]}</span>
+              </div>
+            </div>
+          </a>
+
+          {grid.length > 0 && (
+            <div class="stagger">
+              {grid.map((p, i) => (
+                <ProjectCard project={p} ratio={gridRatios[i]} sizes={i === 0 ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 42vw, 100vw'} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- SERVICES -->
+  <section class="section section--dark" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">How we help</span>
+          <h2 id="services-title" class="visually-hidden">Services</h2>
+        </div>
+        <a class="link" href="/services">All services ↗</a>
+      </div>
+      <ServiceRows />
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section" aria-labelledby="process-title">
+    <div class="wrap process-grid">
+      <div>
+        <span class="eyebrow">From the first brief to the next chapter</span>
+        <h2 id="process-title">A clear process makes better design.</h2>
+        <p class="lede">We guide projects from early ideas through design development, approvals and documentation, with a process that keeps decisions clear and momentum moving.</p>
+      </div>
+      <Process />
+    </div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="split" aria-labelledby="studio-title">
+    <div class="split__media">
+      <Image src={studioImg} alt="Light-filled living space" widths={[700, 1100, 1600]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
+    </div>
+    <div class="split__copy">
+      <span class="eyebrow">The studio</span>
+      <h2 id="studio-title">Design starts with listening.</h2>
+      <p class="lede">We believe the best homes aren’t designed around trends. They’re designed around the people who live in them, and the life they want to build.</p>
+      <a class="link" href="/studio">Meet the studio ↗</a>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="wrap"><Testimonials /></div>
+  </section>
+
+  <!-- JOURNAL -->
+  {
+    posts.length > 0 && (
+      <section class="section section--deep" aria-labelledby="journal-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Journal</span>
+              <h2 id="journal-title">Ideas worth bringing home.</h2>
+            </div>
+            <a class="link" href="/journal">Explore the journal ↗</a>
+          </div>
+          <div class="posts">
+            {posts.map((p) => <PostCard post={p} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="wrap"><Faq faqs={faqs} /></div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: #fff; overflow: hidden; background: #565b54; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.62)); }
+  .hero__content { position: relative; z-index: 1; padding-bottom: clamp(48px, 8vh, 88px); }
+  .hero__kicker { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(3.6rem, 9vw, 8.25rem); line-height: 0.86; max-width: 12ch; margin: 0; }
+  .hero__lede { max-width: 36ch; font-size: 18px; color: rgba(255, 255, 255, 0.82); margin: 24px 0 28px; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 32px; }
+
+  .intro__title { font-size: clamp(2.75rem, 5.6vw, 5.1rem); line-height: 0.98; }
+  .intro__copy { max-width: 32rem; color: var(--muted); font-size: 18px; }
+  @media (min-width: 900px) { .intro .story { grid-template-columns: 1.15fr 0.85fr; } .intro__copy { padding-top: 32px; } }
+
+  .work { padding-bottom: var(--section); }
+  .featured { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .featured { grid-template-columns: 1.15fr 0.85fr; min-height: 680px; } }
+  .featured__media { overflow: hidden; background: var(--deep); aspect-ratio: 4 / 3; }
+  @media (min-width: 900px) { .featured__media { aspect-ratio: auto; } }
+  .featured__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .featured:hover .featured__media :global(img) { transform: scale(1.03); }
+  .featured__copy { background: var(--olive); color: #f7f3ea; padding: clamp(32px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: flex-end; }
+  .featured__copy .eyebrow { color: rgba(255, 255, 255, 0.6); }
+  .featured__copy h3 { font-size: clamp(3rem, 6vw, 5.75rem); line-height: 0.9; margin: 8px 0 24px; }
+  .featured__copy p { max-width: 32rem; color: rgba(255, 255, 255, 0.72); }
+  .featured__meta { display: flex; gap: 30px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.58); margin-top: 24px; }
+
+  .stagger { display: grid; gap: 48px 30px; margin-top: clamp(80px, 10vw, 150px); grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .stagger { grid-template-columns: 7fr 5fr; align-items: start; }
+    .stagger > :global(:nth-child(2)) { margin-top: 110px; }
+    .stagger > :global(:nth-child(3)) { grid-column: 2; margin-top: 10px; }
+  }
+
+  .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .process-grid { grid-template-columns: 1fr 1.35fr; } }
+  .process-grid h2 { max-width: 12ch; }
+
+  .split { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+  .split__media { min-height: 90vw; background: var(--deep); position: relative; }
+  @media (min-width: 900px) { .split__media { min-height: 680px; } }
+  .split__media :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .split__copy { background: var(--deep); padding: clamp(56px, 7vw, 90px) clamp(24px, 6vw, 90px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .split__copy h2 { font-size: clamp(2.6rem, 5.6vw, 5rem); line-height: 0.96; margin: 6px 0 24px; }
+
+  .posts { display: grid; gap: 56px 30px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .posts { grid-template-columns: repeat(3, 1fr); } }
+</style>

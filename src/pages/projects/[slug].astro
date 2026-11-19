@@ -1,0 +1,173 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { getProjects, statusLabel } from '../../lib/content';
+import { absoluteUrl, breadcrumbSchema, orgId } from '../../lib/seo';
+import { sectorLabel } from '../../data/site';
+import { serviceBySector } from '../../data/services';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const service = serviceBySector(data.sector);
+const ogImage = await getImage({ src: data.heroImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/projects' },
+  { name: data.title, path: `/projects/${project.id}` },
+];
+
+const facts = [
+  ['Type', sectorLabel(data.sector)],
+  ['Location', `${data.suburb}, NSW`],
+  ['Status', `${statusLabel[data.status]} ${data.year}`],
+  ['Site area', data.facts.siteArea],
+  ['Floor area', data.facts.floorArea],
+  ['Childcare places', data.facts.places],
+  ['Approval', data.facts.approval],
+  ['Builder', data.facts.builder],
+  ['Photography', data.facts.photographer],
+  ['Services', data.services.join(', ')],
+].filter(([, v]) => v) as [string, string][];
+
+const projectSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  '@id': absoluteUrl(`/projects/${project.id}#project`),
+  name: data.title,
+  headline: data.title,
+  description: data.summary,
+  url: absoluteUrl(`/projects/${project.id}`),
+  image: absoluteUrl(ogImage.src),
+  dateCreated: String(data.year),
+  genre: sectorLabel(data.sector),
+  creator: { '@id': orgId },
+  contentLocation: {
+    '@type': 'Place',
+    name: `${data.suburb}, NSW`,
+    address: { '@type': 'PostalAddress', addressLocality: data.suburb, addressRegion: 'NSW', addressCountry: 'AU' },
+  },
+};
+---
+
+<BaseLayout
+  title={data.seo.title ?? `${data.title}, ${data.suburb} | ${sectorLabel(data.sector)}`}
+  description={data.seo.description ?? data.summary}
+  image={ogImage.src}
+  imageAlt={data.heroAlt}
+  type="article"
+  schema={[projectSchema, breadcrumbSchema(crumbs)]}
+>
+  <article>
+    <header class="wrap page-hero">
+      <Breadcrumbs items={crumbs} />
+      <span class="eyebrow">{data.suburb} · {sectorLabel(data.sector)}</span>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+    </header>
+
+    <div class="hero-img">
+      <Image src={data.heroImage} alt={data.heroAlt} widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </div>
+
+    <div class="wrap story body">
+      <div>
+        <span class="eyebrow">The project</span>
+        <dl class="detail-list">
+          {facts.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href="#start" class="link body__cta">Start a similar project ↗</a>
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      data.gallery.length > 0 && (
+        <section class="wrap gallery" aria-label="Project gallery">
+          {data.gallery.map((g, i) => (
+            <figure class:list={{ wide: g.wide || i === 0 }} data-reveal>
+              <Image src={g.image} alt={g.alt} widths={[700, 1200, 2000]} sizes={g.wide || i === 0 ? '100vw' : '(min-width: 900px) 50vw, 100vw'} loading="lazy" />
+              {g.caption && <figcaption>{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      data.testimonial && (
+        <section class="section section--deep">
+          <figure class="wrap quote" data-reveal>
+            <blockquote>“{data.testimonial.quote}”</blockquote>
+            {data.testimonial.name && <figcaption>{data.testimonial.name}</figcaption>}
+          </figure>
+        </section>
+      )
+    }
+  </article>
+
+  {
+    next.id !== project.id && (
+      <section class="section">
+        <div class="wrap next">
+          <div>
+            <span class="eyebrow">Next project</span>
+            {service && <p><a href={`/${service.slug}`} class="link">{service.navLabel} services ↗</a></p>}
+          </div>
+          <ProjectCard project={next} ratio="1.6 / 1" headingLevel="h2" sizes="(min-width: 900px) 66vw, 100vw" />
+        </div>
+      </section>
+    )
+  }
+
+  <CtaSection
+    eyebrow={`Planning something similar in ${data.suburb}?`}
+    heading="Let’s start with the brief."
+    defaultType={data.sector}
+  />
+</BaseLayout>
+
+<style>
+  .hero-img { width: 100%; max-height: 80vh; aspect-ratio: 16 / 9; overflow: hidden; background: var(--deep); }
+  @media (max-width: 800px) { .hero-img { aspect-ratio: 4 / 3; } }
+  .hero-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .body { padding-block: clamp(72px, 9vw, 120px); }
+  .body .detail-list { margin-top: 8px; }
+  .body__cta { margin-top: 32px; }
+  @media (min-width: 900px) { .body > div:first-child { position: sticky; top: 100px; align-self: start; } }
+  .gallery { display: grid; gap: 20px; grid-template-columns: 1fr; padding-bottom: clamp(72px, 9vw, 120px); }
+  @media (min-width: 800px) { .gallery { grid-template-columns: 1fr 1fr; } .gallery .wide { grid-column: 1 / -1; } }
+  .gallery figure { margin: 0; }
+  .gallery :global(img) { width: 100%; aspect-ratio: 1.18 / 1; object-fit: cover; }
+  .gallery .wide :global(img) { aspect-ratio: 1.8 / 1; }
+  .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .quote { margin-block: 0; }
+  .quote blockquote { margin: 0 0 24px; max-width: 24ch; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .quote figcaption { color: var(--muted); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .next { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .next { grid-template-columns: 1fr 2fr; align-items: start; } }
+</style>

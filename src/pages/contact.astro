@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { site } from '../data/site';
+import { absoluteUrl, breadcrumbSchema, orgId } from '../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Start your project', path: '/contact' },
+];
+const a = site.address;
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  url: absoluteUrl('/contact'),
+  name: `Start your project with ${site.name}`,
+  about: { '@id': orgId },
+};
+const mapQuery = encodeURIComponent(`${site.name}, ${a.street}, ${a.suburb} ${a.state} ${a.postcode}`);
+---
+
+<BaseLayout
+  title="Start Your Project | Contact"
+  description={`Start your project with ${site.name}. Book a free initial conversation about your custom home, duplex, townhouse, childcare centre or interiors. Call ${site.phone}.`}
+  schema={[breadcrumbSchema(crumbs), contactSchema]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">Start your project</span>
+    <h1>Tell us a little about what you’re planning.</h1>
+    <p class="lede">Start with the essentials. We’ll reply within one business day, and learn more about the project when we speak.</p>
+  </div>
+
+  <section class="contact">
+    <div class="wrap contact__grid">
+      <div class="contact__form">
+        <EnquiryForm id="contact-form" />
+      </div>
+
+      <aside class="contact__info">
+        <dl class="detail-list">
+          <div>
+            <dt>Phone</dt>
+            <dd><a href={`tel:${site.phoneHref}`}>{site.phone}</a></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Studio</dt>
+            <dd>
+              {a.street}<br />{a.suburb} {a.state} {a.postcode}<br />
+              <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener" class="link">Directions ↗</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Hours</dt>
+            <dd>{site.hours}</dd>
+          </div>
+        </dl>
+        {site.booking.url && (
+          <a href={site.booking.url} class="btn btn--outline" target="_blank" rel="noopener">{site.booking.label}</a>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { padding-bottom: var(--section); }
+  .contact__grid { display: grid; gap: clamp(48px, 6vw, 96px); }
+  @media (min-width: 1000px) { .contact__grid { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+  .contact__form { background: var(--deep); padding: clamp(28px, 4.5vw, 60px); }
+  .contact__info .detail-list { margin-top: 0; }
+  .contact__info .detail-list > div { grid-template-columns: 90px 1fr; }
+  .contact__info .link { margin-top: 10px; font-size: 13px; }
+  .contact__info .btn { margin-top: 28px; }
+</style>

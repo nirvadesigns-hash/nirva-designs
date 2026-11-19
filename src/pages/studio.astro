@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Process from '../components/Process.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { site } from '../data/site';
+import { absoluteUrl, breadcrumbSchema, orgId } from '../lib/seo';
+import studioImg from '../assets/site/studio.jpg';
+import founderImg from '../assets/site/founder.jpg';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Studio', path: '/studio' },
+];
+
+const values = [
+  { title: 'Light & proportion', text: 'Good design starts with how a space feels: sunlight, views, air and scale.' },
+  { title: 'Design that works', text: 'Beautiful spaces must also be practical, buildable and approvable. We design for all three from day one.' },
+  { title: 'Honest guidance', text: 'Clear advice on what your site allows, what it will cost and how long it will take, before you commit.' },
+  { title: 'Built to last', text: 'Durable materials and passive design principles reduce running costs and look better with age.' },
+];
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.founder.name,
+  jobTitle: site.founder.role,
+  worksFor: { '@id': orgId },
+  description: site.founder.bio,
+  url: absoluteUrl('/studio'),
+  hasCredential: site.credentials.length ? site.credentials : undefined,
+};
+---
+
+<BaseLayout
+  title="The Studio | Sydney Building Design Studio"
+  description={`Meet ${site.name}, a Sydney building design studio led by ${site.founder.name}, creating considered custom homes, duplexes, childcare centres and interiors.`}
+  schema={[breadcrumbSchema(crumbs), personSchema]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">The studio</span>
+    <h1>Design starts with listening.</h1>
+    <p class="lede">{site.name} is a Sydney building design studio focused on creating considered homes, and places for children, for the way people actually live.</p>
+  </div>
+
+  <section class="split">
+    <div class="split__media">
+      <Image src={studioImg} alt="Light-filled living space" widths={[700, 1100, 1600]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" />
+    </div>
+    <div class="split__copy">
+      <span class="eyebrow">Our approach</span>
+      <h2>Quietly confident design.</h2>
+      <p class="lede">We believe the best homes are not designed around trends. They’re designed around people, place, light, movement and the moments that make everyday life feel good.</p>
+      <p class="lede">Our work brings together design thinking, practical planning and a clear approval pathway.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="values">
+        {values.map((v, i) => (
+          <div data-reveal>
+            <span class="values__n">0{i + 1}</span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap story founder">
+      <div class="founder__img" data-reveal>
+        <Image src={founderImg} alt={`${site.founder.name}, ${site.founder.role}`} widths={[500, 900]} sizes="(min-width: 900px) 45vw, 100vw" loading="lazy" />
+      </div>
+      <div>
+        <span class="eyebrow">The founder</span>
+        <h2>{site.founder.name}</h2>
+        <p class="role">{site.founder.role}</p>
+        <p class="lede">{site.founder.bio}</p>
+        {site.credentials.length > 0 && <ul class="creds">{site.credentials.map((c) => <li>{c}</li>)}</ul>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap process-grid">
+      <div>
+        <span class="eyebrow">How we work</span>
+        <h2>A clear process makes better design.</h2>
+      </div>
+      <Process />
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap"><Testimonials /></div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+  .split__media { min-height: 90vw; background: var(--deep); position: relative; }
+  @media (min-width: 900px) { .split__media { min-height: 680px; } }
+  .split__media :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .split__copy { background: var(--deep); padding: clamp(56px, 7vw, 90px) clamp(24px, 6vw, 90px); display: flex; flex-direction: column; justify-content: center; }
+  .split__copy h2 { font-size: clamp(2.6rem, 5.6vw, 5rem); line-height: 0.96; margin: 6px 0 24px; }
+  .values { display: grid; gap: 40px 30px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .values { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .values { grid-template-columns: repeat(4, 1fr); } }
+  .values div { border-top: 1px solid var(--line); padding-top: 24px; }
+  .values__n { display: block; font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .values p { color: var(--muted); margin: 0; }
+  .founder { align-items: center; }
+  .founder__img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper); }
+  .founder__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .founder h2 { margin-bottom: 6px; }
+  .role { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  .creds { list-style: none; padding: 0; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+  .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .process-grid { grid-template-columns: 1fr 1.35fr; } }
+  .process-grid h2 { max-width: 12ch; }
+</style>

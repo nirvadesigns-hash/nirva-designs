@@ -1,0 +1,32 @@
+---
+import { site } from '../data/site';
+// Sticky bottom bar on phones: the two highest-converting actions always one tap away.
+---
+
+<div class="mobile-cta" data-mobile-cta>
+  <a href={`tel:${site.phoneHref}`} class="mobile-cta__call">Call</a>
+  <a href="/contact" class="mobile-cta__start">Start your project ↗</a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-cta]')!;
+  const onScroll = () => bar.classList.toggle('is-visible', window.scrollY > 500);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .mobile-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: 1fr 2fr;
+    transform: translateY(100%); transition: transform 0.4s var(--ease);
+    font-size: 14px; font-weight: 500;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--ink);
+  }
+  .mobile-cta.is-visible { transform: none; }
+  .mobile-cta a { display: grid; place-items: center; min-height: 56px; color: #fff; }
+  .mobile-cta__call { background: var(--ink); }
+  .mobile-cta__start { background: var(--olive); }
+  @media (min-width: 720px) { .mobile-cta { display: none; } }
+</style>

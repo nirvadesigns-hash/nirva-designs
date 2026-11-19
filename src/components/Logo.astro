@@ -1,0 +1,30 @@
+---
+// Nirva Designs logo: mark (traced from the supplied artwork) + letter-spaced wordmark.
+// Monochrome so it sits on photography, paper and dark backgrounds alike.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const markPath = 'M887.5 672V549.6L1000 483.4l56.5 33.3V660.5H999.5V549.8L943.5 582.6V716.5H1112.5V537';
+---
+
+<span class:list={['logo', className]}>
+  <svg class="logo__mark" viewBox="866 458 270 282" aria-hidden="true" focusable="false">
+    <path d={markPath} fill="none" stroke="currentColor" stroke-width="23"></path>
+    <rect x="876" y="705.5" width="23" height="23" fill="currentColor"></rect>
+  </svg>
+  <span class="logo__name">Nirva <span>Designs</span></span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 12px; line-height: 1; }
+  .logo__mark { width: 24px; height: 25px; flex: none; }
+  .logo__name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .logo__name span { font-weight: 400; opacity: 0.75; }
+</style>

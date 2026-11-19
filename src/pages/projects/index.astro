@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { getProjects } from '../../lib/content';
+import { breadcrumbSchema, absoluteUrl } from '../../lib/seo';
+import { sectors } from '../../data/site';
+
+const projects = await getProjects();
+const usedSectors = sectors.filter((s) => projects.some((p) => p.data.sector === s.value));
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/projects' },
+];
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Projects by Nirva Designs',
+  url: absoluteUrl('/projects'),
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: projects.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absoluteUrl(`/projects/${p.id}`),
+      name: p.data.title,
+    })),
+  },
+};
+// Alternate image proportions so the grid reads like an editorial spread.
+const ratios = ['1.18 / 1', '0.92 / 1', '1.55 / 1', '1 / 1'];
+---
+
+<BaseLayout
+  title="Projects | Custom Homes, Duplexes & Childcare Centres in Sydney"
+  description="Selected work by Nirva Designs across Sydney: custom homes, renovations, duplexes, townhouses, early learning centres and interiors."
+  schema={[breadcrumbSchema(crumbs), listSchema]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">Selected work</span>
+    <h1>Projects with a point of view.</h1>
+    <div class="head-row">
+      <p class="lede">Homes, developments and places for children, each shaped by its site, its people and a commitment to better living.</p>
+      <div class="filters" role="group" aria-label="Filter projects" data-filters>
+        <button type="button" aria-pressed="true" data-filter="all">All</button>
+        {usedSectors.map((s) => <button type="button" aria-pressed="false" data-filter={s.value}>{s.label}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <section class="list">
+    <div class="wrap">
+      <div class="grid" data-filter-grid>
+        {projects.map((p, i) => <ProjectCard project={p} ratio={ratios[i % ratios.length]} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<script>
+  const group = document.querySelector('[data-filters]')!;
+  const grid = document.querySelector('[data-filter-grid]')!;
+  const apply = (value: string) => {
+    group.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+    grid.querySelectorAll<HTMLElement>('[data-sector]').forEach((card) => {
+      card.hidden = value !== 'all' && card.dataset.sector !== value;
+    });
+  };
+  group.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-filter]');
+    if (!btn) return;
+    apply(btn.dataset.filter!);
+    history.replaceState(null, '', btn.dataset.filter === 'all' ? location.pathname : `#${btn.dataset.filter}`);
+  });
+  if (location.hash) apply(location.hash.slice(1));
+</script>
+
+<style>
+  .head-row { display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end; }
+  .head-row .lede { margin: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+  .filters button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 0; cursor: pointer; font-size: 14px; color: var(--muted); transition: color 0.25s, border-color 0.25s; }
+  .filters button:hover { color: var(--ink); }
+  .filters button[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); }
+  .list { padding-bottom: var(--section); }
+  .grid { display: grid; gap: 64px 30px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 800px) {
+    .grid { grid-template-columns: 7fr 5fr; }
+    .grid > :global(:nth-child(even)) { margin-top: 110px; }
+  }
+</style>

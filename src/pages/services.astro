@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ServiceRows from '../components/ServiceRows.astro';
+import Process from '../components/Process.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { services } from '../data/services';
+import { absoluteUrl, breadcrumbSchema, serviceSchema } from '../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services' },
+];
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Nirva Designs services',
+  url: absoluteUrl('/services'),
+  itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: serviceSchema(s) })),
+};
+---
+
+<BaseLayout
+  title="Building Design Services Sydney | Custom Homes, Duplexes, Childcare & Interiors"
+  description="Building design services across Sydney: custom homes, duplex and townhouse design, childcare centre design and interiors, from concept to DA/CDC approval and documentation."
+  schema={[breadcrumbSchema(crumbs), listSchema]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">How we help</span>
+    <h1>Design, considered from first brief to next chapter.</h1>
+    <p class="lede">Building design services for homeowners, investors, builders and childcare operators across Sydney.</p>
+  </div>
+
+  <section class="section section--dark">
+    <div class="wrap"><ServiceRows /></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap process-grid">
+      <div>
+        <span class="eyebrow">Our process</span>
+        <h2>A clear process makes better design.</h2>
+      </div>
+      <Process />
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .process-grid { grid-template-columns: 1fr 1.35fr; } }
+  .process-grid h2 { max-width: 12ch; }
+</style>

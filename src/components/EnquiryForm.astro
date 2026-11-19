@@ -1,0 +1,242 @@
+---
+import { site } from '../data/site';
+
+// Two-step enquiry form. Step 1 asks only easy questions (project type + suburb)
+// to get people started; step 2 collects contact details. Works without JavaScript
+// (both steps show and it posts normally).
+interface Props {
+  id?: string;
+  defaultType?: string;
+  tone?: 'light' | 'dark';
+}
+const { id = 'enquiry', defaultType = '', tone = 'light' } = Astro.props;
+
+const types = [
+  { value: 'residential', label: 'New home / renovation' },
+  { value: 'duplex-townhouses', label: 'Duplex / townhouses' },
+  { value: 'childcare', label: 'Childcare centre' },
+  { value: 'interiors', label: 'Interiors' },
+  { value: 'other', label: 'Something else' },
+];
+const budgets = ['Under $500k', '$500k – $1M', '$1M – $2M', '$2M – $5M', '$5M+', 'Not sure yet'];
+const stages = ['Just exploring', 'Looking at sites', 'Site purchased', 'Design started', 'Approval stage', 'Ready to build'];
+---
+
+<form
+  class:list={['enquiry', `enquiry--${tone}`]}
+  id={id}
+  method="post"
+  action="/api/enquiry"
+  data-enquiry
+  novalidate
+>
+  <input type="hidden" name="page" value={Astro.url.pathname} />
+  <div class="enquiry__hp" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <ol class="enquiry__progress" aria-hidden="true">
+    <li class="is-active" data-progress="1"><span>01</span> Your project</li>
+    <li data-progress="2"><span>02</span> Your details</li>
+  </ol>
+
+  <fieldset class="enquiry__step" data-step="1">
+    <legend class="enquiry__legend">What are you planning?</legend>
+    <div class="enquiry__chips" role="radiogroup">
+      {
+        types.map((t) => (
+          <label class="chip">
+            <input type="radio" name="projectType" value={t.value} checked={t.value === defaultType} required />
+            <span>{t.label}</span>
+          </label>
+        ))
+      }
+    </div>
+
+    <label class="field">
+      <span class="field__label">Project suburb</span>
+      <input type="text" name="suburb" autocomplete="address-level2" placeholder="e.g. Parramatta" required />
+    </label>
+
+    <button type="button" class="btn btn--dark enquiry__next" data-next>
+      Continue <span class="arrow">→</span>
+    </button>
+    <p class="enquiry__assure">Takes under a minute. No obligation.</p>
+  </fieldset>
+
+  <fieldset class="enquiry__step" data-step="2">
+    <legend class="enquiry__legend">Where should we send your free consultation details?</legend>
+
+    <div class="enquiry__row">
+      <label class="field">
+        <span class="field__label">Construction budget</span>
+        <select name="budget">
+          <option value="">Select…</option>
+          {budgets.map((b) => <option>{b}</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label">Where are you in your journey?</span>
+        <select name="stage">
+          <option value="">Select…</option>
+          {stages.map((t) => <option>{t}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <div class="enquiry__row">
+      <label class="field">
+        <span class="field__label">Full name</span>
+        <input type="text" name="name" autocomplete="name" required />
+      </label>
+      <label class="field">
+        <span class="field__label">Phone</span>
+        <input type="tel" name="phone" autocomplete="tel" required />
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="field__label">Email</span>
+      <input type="email" name="email" autocomplete="email" required />
+    </label>
+
+    <label class="field">
+      <span class="field__label">Anything else we should know? <em>(optional)</em></span>
+      <textarea name="message" rows="3"></textarea>
+    </label>
+
+    {site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme={tone}></div>}
+
+    <div class="enquiry__actions">
+      <button type="button" class="enquiry__back" data-back>← Back</button>
+      <button type="submit" class="btn btn--dark" data-submit>
+        Request consultation <span class="arrow">→</span>
+      </button>
+    </div>
+    <p class="enquiry__assure">
+      We reply within one business day. Your details stay private — see our <a href="/privacy">privacy policy</a>.
+    </p>
+    <p class="enquiry__error" role="alert" data-error hidden></p>
+  </fieldset>
+</form>
+
+{site.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+    const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!;
+    const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!;
+    const progress = form.querySelectorAll<HTMLElement>('[data-progress]');
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+
+    form.classList.add('is-enhanced');
+    step2.hidden = true;
+
+    const fieldsValid = (scope: HTMLElement) => {
+      const inputs = [...scope.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+      for (const input of inputs) {
+        if (!input.checkValidity()) {
+          input.reportValidity();
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const show = (n: 1 | 2) => {
+      step1.hidden = n !== 1;
+      step2.hidden = n !== 2;
+      progress.forEach((p) => p.classList.toggle('is-active', Number(p.dataset.progress) <= n));
+      const first = (n === 1 ? step1 : step2).querySelector<HTMLElement>('input:not([type=hidden]), select');
+      first?.focus({ preventScroll: true });
+    };
+
+    form.querySelector('[data-next]')!.addEventListener('click', () => {
+      if (fieldsValid(step1)) show(2);
+    });
+    form.querySelector('[data-back]')!.addEventListener('click', () => show(1));
+
+    // Pressing Enter in step 1 should advance, not submit.
+    step1.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (fieldsValid(step1)) show(2);
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!fieldsValid(step1)) return show(1);
+      if (!fieldsValid(step2)) return;
+
+      submit.disabled = true;
+      error.hidden = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong.');
+        window.location.href = '/thank-you';
+      } catch (err) {
+        error.textContent = `${(err as Error).message} Please try again, or call us directly.`;
+        error.hidden = false;
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .enquiry { display: grid; }
+  .enquiry__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .enquiry__progress { display: none; list-style: none; margin: 0 0 28px; padding: 0; gap: 24px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+  .enquiry.is-enhanced .enquiry__progress { display: flex; }
+  .enquiry__progress li { display: flex; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid transparent; color: var(--muted); opacity: 0.6; }
+  .enquiry__progress li.is-active { opacity: 1; color: var(--ink); border-color: var(--ink); }
+
+  .enquiry__step { border: 0; margin: 0; padding: 0; display: grid; gap: 22px; min-width: 0; }
+  .enquiry:not(.is-enhanced) .enquiry__step + .enquiry__step { margin-top: 40px; }
+  .enquiry:not(.is-enhanced) .enquiry__next,
+  .enquiry:not(.is-enhanced) .enquiry__back { display: none; }
+  .enquiry__legend { font-family: var(--font-display); font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 6px; padding: 0; }
+
+  .enquiry__chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 380px) { .enquiry__chips { grid-template-columns: 1fr; } }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip span {
+    display: flex; align-items: center; min-height: 54px; padding: 10px 16px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.45); font-size: 15px;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .chip:hover span { border-color: var(--ink); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--olive); outline-offset: 2px; }
+
+  .enquiry__row { display: grid; gap: 22px; }
+  @media (min-width: 600px) { .enquiry__row { grid-template-columns: 1fr 1fr; } }
+
+  .field { display: grid; gap: 8px; }
+  .field__label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .field__label em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 52px; padding: 13px 14px; font: inherit; font-size: 16px;
+    color: var(--ink); background: rgba(255, 255, 255, 0.55); border: 1px solid var(--line); border-radius: 0;
+    transition: border-color 0.2s;
+  }
+  .field textarea { resize: vertical; min-height: 110px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--ink); }
+
+  .enquiry__next { justify-self: start; }
+  .enquiry__actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  .enquiry__back { background: none; border: 0; padding: 8px 0; cursor: pointer; color: var(--muted); }
+  .enquiry__back:hover { color: var(--ink); }
+  .enquiry__assure { font-size: 13px; margin: 0; color: var(--muted); }
+  .enquiry__assure a { text-decoration: underline; }
+  .enquiry__error { margin: 0; padding: 12px 16px; background: #f6e3df; color: #7a1f14; font-size: 14px; }
+  [data-submit][disabled] { opacity: 0.6; cursor: progress; }
+</style>

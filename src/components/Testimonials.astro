@@ -1,0 +1,30 @@
+---
+import { testimonials } from '../data/testimonials';
+---
+
+<div class="testimonials">
+  <span class="eyebrow">Client words</span>
+  <div class="testimonials__grid">
+    {
+      testimonials.map((t) => (
+        <figure data-reveal>
+          <blockquote>“{t.quote}”</blockquote>
+          <figcaption>
+            <strong>{t.name}</strong>
+            <span>{t.detail}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .testimonials__grid { display: grid; gap: clamp(32px, 4vw, 56px); grid-template-columns: 1fr; margin-top: 12px; }
+  @media (min-width: 900px) { .testimonials__grid { grid-template-columns: repeat(3, 1fr); } }
+  figure { margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
+  blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 1.9vw, 1.6rem); line-height: 1.25; letter-spacing: -0.015em; }
+  figcaption { display: grid; gap: 2px; font-size: 14px; }
+  figcaption strong { font-weight: 500; }
+  figcaption span { color: var(--muted); }
+</style>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { postCategoryLabel } from '../lib/content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel: H = 'h3' } = Astro.props;
+const { data } = post;
+const month = data.publishedDate.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
+---
+
+<article class="post" data-reveal>
+  <a href={`/journal/${post.id}`} class="post__link">
+    <div class="post__media">
+      <Image src={data.coverImage} alt={data.coverAlt} widths={[500, 800, 1100]} sizes="(min-width: 900px) 33vw, 100vw" loading="lazy" />
+    </div>
+    <p class="post__meta">
+      <span>{postCategoryLabel[data.category]}</span>
+      <time datetime={data.publishedDate.toISOString()}>{month}</time>
+    </p>
+    <H class="post__title">{data.title}</H>
+    <p class="post__excerpt">{data.excerpt}</p>
+  </a>
+</article>
+
+<style>
+  .post__media { aspect-ratio: 1.17 / 1; overflow: hidden; background: var(--deep); }
+  .post__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .post__link:hover .post__media :global(img) { transform: scale(1.035); }
+  .post__meta { display: flex; justify-content: space-between; margin: 14px 0 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .post__title { font-size: clamp(1.6rem, 2.3vw, 1.95rem); line-height: 1.05; margin: 12px 0; }
+  .post__excerpt { color: var(--muted); margin: 0; }
+</style>
