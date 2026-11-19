@@ -33,6 +33,9 @@ Tips for SEO and AI search: use the real suburb, write a specific 1–2 sentence
 
 ## Deploying (GitHub + Cloudflare, free)
 
+**Step-by-step walkthrough with screenshots of each setting: see [DEPLOY.md](DEPLOY.md).**
+Quick summary:
+
 1. Create a GitHub repository and push this folder to it.
 2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Import a repository** and select the repo.
    - Build command: `npm run build`

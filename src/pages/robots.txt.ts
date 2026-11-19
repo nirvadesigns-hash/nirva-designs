@@ -1,27 +1,10 @@
 import type { APIRoute } from 'astro';
-import { getSecret } from 'astro:env/server';
-
-// Rendered per request so the preview password (SITE_PASSWORD) can switch the
-// site to "do not index" without a rebuild.
-export const prerender = false;
 
 // Search engines and AI assistants are explicitly welcome: being cited by
 // ChatGPT, Perplexity, Gemini and Claude is part of the growth strategy.
+// While the preview password is set, scripts/preview-guard.mjs replaces this
+// response with "Disallow: /" so the unfinished site stays out of search.
 export const GET: APIRoute = ({ site }) => {
-  let previewMode = false;
-  try {
-    previewMode = Boolean(getSecret('SITE_PASSWORD'));
-  } catch {
-    previewMode = false;
-  }
-
-  // Private preview: keep the whole site out of search results.
-  if (previewMode) {
-    return new Response('User-agent: *\nDisallow: /\n', {
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
-    });
-  }
-
   const sitemap = new URL('/sitemap-index.xml', site).toString();
   const body = `User-agent: *
 Allow: /
