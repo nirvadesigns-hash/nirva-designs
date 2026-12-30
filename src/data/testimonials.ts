@@ -1,23 +1,15 @@
-// TODO: replace with genuine client testimonials (with permission) before launch.
-// Real names and projects make testimonials far more credible to people and to search engines.
+// Real client words, used with permission. Never invent or embellish one.
+//
+// NOTE: Manthan's closing line says "architectural approach". It is published
+// verbatim at the client's own wording and at Nigam's instruction. "Architect"
+// is a protected title in NSW (Architects Act 2003) and Nirva describes itself
+// as a building design studio everywhere else on the site.
 export const testimonials = [
   {
     quote:
-      'From the first meeting they understood exactly how we wanted to live. The house is full of light, and the approval process was far smoother than we expected.',
-    name: 'Client name',
-    detail: 'Custom home, Sydney',
-  },
-  {
-    quote:
-      'Their feasibility work gave us confidence to buy the site. The duplex was approved without any surprises, and both homes sold above expectations.',
-    name: 'Client name',
-    detail: 'Duplex development, Sydney',
-  },
-  {
-    quote:
-      'They understand childcare: ratios, acoustics, council expectations. Our centre is a beautiful place for children and it works for our educators.',
-    name: 'Client name',
-    detail: 'Early learning centre operator',
+      'We had a challenging block — corner lot with shallow depth — but Nigam and the team tackled it brilliantly. They took the time to research a specific planning clause to maximise the design potential and achieve the best outcome for our family. The council approved the variation, and the entire process was smooth and well-handled. The facade has become a standout in the estate — everyone compliments it! Highly recommend Nigam for anyone looking for a thoughtful and strategic architectural approach.',
+    name: 'Manthan Raval',
+    detail: 'New home, North West Sydney',
   },
 ];
 

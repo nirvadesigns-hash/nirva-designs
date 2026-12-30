@@ -9,36 +9,35 @@ export const site = {
   url: 'https://www.nirvadesigns.com.au', // TODO: final domain (also in astro.config.mjs)
   description:
     'Nirva Designs is a Sydney building design studio creating considered custom homes, duplexes, townhouses, childcare centres and interiors — from feasibility and approvals through to construction.',
-  phone: '(02) 0000 0000', // TODO
-  phoneHref: '+61200000000', // TODO: E.164 format, no spaces
+  phone: '02 800 NIRVA (64782)',
+  phoneHref: '+61280064782', // 02 800 NIRVA spells 8006 4782
   email: 'studio@nirvadesigns.com.au', // TODO
   address: {
-    street: 'Level 1, 00 Example Street', // TODO
-    suburb: 'Sydney', // TODO
+    street: 'Suite 3.16, 7 Maitland Place',
+    suburb: 'Norwest',
     state: 'NSW',
-    postcode: '2000', // TODO
+    postcode: '2153',
     country: 'AU',
   },
-  geo: { lat: -33.8688, lng: 151.2093 }, // TODO: studio coordinates
+  geo: { lat: -33.729, lng: 150.964 }, // Norwest
   hours: 'Mon–Fri 8:30am–5:30pm',
-  abn: '00 000 000 000', // TODO
   founded: 2015, // TODO
   // TODO: add real credentials, e.g. 'Registered Design Practitioner (NSW) DEP000000',
   // 'Member, Building Designers Association of Australia'. Do NOT use the word
   // "architect" — it is a protected title in NSW for registered architects only.
   credentials: [] as string[],
-  // Suburbs / regions you want to rank for. Keep to places you genuinely serve.
+  // Suburbs the studio has actually built in, then the wider regions.
   areasServed: [
+    'The Hills Shire',
+    'Norwest',
+    'Box Hill',
+    'Kellyville',
+    'Melonba',
+    'Austral',
+    'Catherine Field',
+    'Marsden Park',
+    'North West Sydney',
     'Greater Sydney',
-    'Inner West',
-    'Eastern Suburbs',
-    'North Shore',
-    'Northern Beaches',
-    'Hills District',
-    'St George',
-    'Sutherland Shire',
-    'Western Sydney',
-    'Canterbury-Bankstown',
   ],
   social: {
     instagram: '', // TODO: https://www.instagram.com/...
