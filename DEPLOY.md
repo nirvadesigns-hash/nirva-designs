@@ -15,17 +15,21 @@ Use the same email for both. Turn on two-factor authentication when offered.
 
 ---
 
-## Step 1 — Put the code on GitHub
+## Step 1 — Put the code on GitHub ✅ done
 
-1. Sign in to GitHub and go to https://github.com/new
-2. **Repository name:** `nirva-designs`
-3. Choose **Private**. (You can keep it private forever; Cloudflare still reads it.)
-4. Do **not** tick "Add a README", ".gitignore" or "licence" — the project already has them.
-5. Click **Create repository**.
-6. Copy the repository address shown, which looks like
-   `https://github.com/YOUR-USERNAME/nirva-designs.git`
-7. Tell Claude that address, and the code gets pushed up. (Or run the two commands
-   GitHub shows under "push an existing repository".)
+The code lives at **https://github.com/nirvadesigns-hash/nirva-designs**, on the
+`main` branch. Nothing more to do here.
+
+To publish later changes, from the project folder:
+
+```
+git push
+```
+
+If the computer ever asks to sign in again and you are away from it, run
+`git config credential.gitHubAuthModes device` first — Git then prints a short
+code to type at https://github.com/login/device on your phone instead of opening
+a window on the PC.
 
 ## Step 2 — Connect Cloudflare
 
@@ -95,8 +99,10 @@ any browser, and the site republishes itself.
 **Build failed.** Open the deployment in Cloudflare and read the log; the error is
 usually in the last 20 lines. Share it with Claude.
 
-**Password box keeps reappearing.** The password is case-sensitive. Make sure the
-variable is Text, not Secret, and that you redeployed after adding it.
+**Password box keeps reappearing.** The password is case-sensitive, and the
+username field is ignored — leave it blank or type anything. If it still will not
+let you in, open **Settings** → **Variables and Secrets** and check the name is
+spelled `SITE_PASSWORD` exactly.
 
 **Changes aren't showing.** Check **Deployments** — a build may still be running or
 may have failed.
