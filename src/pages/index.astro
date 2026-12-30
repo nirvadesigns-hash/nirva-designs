@@ -10,6 +10,7 @@ import Faq from '../components/Faq.astro';
 import CtaSection from '../components/CtaSection.astro';
 import { getProjects, getPosts, statusLabel } from '../lib/content';
 import { faqSchema } from '../lib/seo';
+import { faqGroups, allFaqs } from '../data/faqs';
 import { site, sectorLabel } from '../data/site';
 
 import heroImg from '../assets/site/hero.jpg';
@@ -25,26 +26,12 @@ const posts = (await getPosts()).slice(0, 3);
 // Staggered editorial grid: each card gets its own proportion.
 const gridRatios = ['1.18 / 1', '0.92 / 1', '1.55 / 1'];
 
+// A short selection on the home page; the full set lives at /faqs.
 const faqs = [
-  {
-    question: 'What does Nirva Designs do?',
-    answer:
-      'Nirva Designs is a Sydney building design studio. We design custom homes, renovations and extensions, duplexes and townhouses, childcare centres and interiors, and we manage DA and CDC approvals through to construction documentation.',
-  },
-  {
-    question: 'Do you offer a free initial consultation?',
-    answer:
-      'Yes. We start with a free conversation to understand your site, brief, budget and timing, and then provide a clear, fixed-fee proposal.',
-  },
-  {
-    question: 'Which parts of Sydney do you work in?',
-    answer: `We work across ${site.areasServed.slice(1).join(', ')} and the rest of Greater Sydney.`,
-  },
-  {
-    question: 'Can you help with council approvals?',
-    answer:
-      'Yes. We recommend the fastest suitable pathway, either a Complying Development Certificate (CDC) or a Development Application (DA), and prepare and manage the application through to approval.',
-  },
+  faqGroups[0].faqs[0],
+  faqGroups[1].faqs[0],
+  faqGroups[2].faqs[0],
+  faqGroups[3].faqs[0],
 ];
 ---
 
@@ -52,7 +39,7 @@ const faqs = [
   title="Custom Home, Duplex & Childcare Design Sydney | Nirva Designs"
   description="Nirva Designs is a Sydney building design studio creating custom homes, duplexes, townhouses, childcare centres and interiors. Free initial conversation. DA & CDC approvals."
   overlayHeader
-  schema={[faqSchema(faqs)]}
+  schema={[faqSchema(allFaqs)]}
 >
   <!-- HERO -->
   <section class="hero">
@@ -62,7 +49,7 @@ const faqs = [
         Designs for<br />better living.
         <span class="visually-hidden"> Custom homes, duplexes, townhouses, childcare centres and interiors in Sydney.</span>
       </h1>
-      <p class="hero__lede">A Sydney building design studio, shaping homes around your site and the way you live.</p>
+      <p class="hero__lede">We design new homes across Sydney, and take them through council approval.</p>
       <div class="hero__actions">
         <a class="btn btn--light" href="/contact">Start your project</a>
         <a class="link" href="/projects">Explore our work</a>
@@ -78,7 +65,7 @@ const faqs = [
       </div>
       <div class="intro__copy">
         <p>It is how light enters in the morning. How your family moves through the house. How spaces connect. How the home feels years after it is finished.</p>
-        <p>At Nirva Designs, we create homes and places for children that balance design quality with everyday life, and we guide you clearly through approvals.</p>
+        <p>We design custom homes, duplexes, townhouses and childcare centres, and we handle the council approvals that come with them.</p>
         <a class="link" href="/studio">Discover the studio</a>
       </div>
     </div>
@@ -91,7 +78,7 @@ const faqs = [
         <div class="wrap">
           <div class="section-head">
             <div>
-              <h2 id="work-title">Projects with a point of view.</h2>
+              <h2 id="work-title">Recent work</h2>
             </div>
             <a class="link" href="/projects">View all projects</a>
           </div>
@@ -185,7 +172,10 @@ const faqs = [
 
   <!-- FAQ -->
   <section class="section">
-    <div class="wrap"><Faq faqs={faqs} /></div>
+    <div class="wrap">
+      <Faq faqs={faqs} />
+      <p class="faq-more"><a href="/faqs" class="link">All questions answered</a></p>
+    </div>
   </section>
 
   <CtaSection />
@@ -236,6 +226,7 @@ const faqs = [
   .split__copy { background: var(--deep); padding: clamp(56px, 7vw, 90px) clamp(24px, 6vw, 90px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
   .split__copy h2 { font-size: clamp(2.6rem, 5.6vw, 5rem); line-height: 0.96; margin: 6px 0 24px; }
 
+  .faq-more { margin-top: var(--space-xl); }
   .posts { display: grid; gap: 56px 30px; grid-template-columns: 1fr; }
   @media (min-width: 900px) { .posts { grid-template-columns: repeat(3, 1fr); } }
 </style>

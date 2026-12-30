@@ -85,6 +85,22 @@ const personSchema = {
   </section>
 
   <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The team</h2>
+      </div>
+      <ul class="team">
+        {site.team.map((m) => (
+          <li>
+            <h3>{m.name}</h3>
+            <p>{m.role}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap process-grid">
       <div>
         <h2>A clear process makes better design.</h2>
@@ -120,6 +136,11 @@ const personSchema = {
   .founder h2 { margin-bottom: 6px; }
   .role { font-size: var(--text-sm); letter-spacing: 0; color: var(--muted); margin-bottom: 24px; }
   .creds { list-style: none; padding: 0; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+  .team { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xl) var(--space-lg); grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
+  .team li { border-top: var(--rule-hair) solid var(--line); padding-top: var(--space-lg); }
+  .team h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); margin: 0 0 var(--space-3xs); }
+  .team p { margin: 0; color: var(--muted); }
   .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
   @media (min-width: 1000px) { .process-grid { grid-template-columns: 1fr 1.35fr; } }
   .process-grid h2 { max-width: 12ch; }

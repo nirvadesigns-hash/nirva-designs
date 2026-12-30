@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { faqGroups, allFaqs } from '../data/faqs';
+import { site } from '../data/site';
+import { breadcrumbSchema, faqSchema } from '../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'FAQs', path: '/faqs' },
+];
+---
+
+<BaseLayout
+  title="Frequently Asked Questions | Building Design, Fees & Approvals"
+  description="Straight answers on building design fees, DA and CDC approvals, timeframes, what drawings you receive, and whether your block suits what you have in mind."
+  schema={[breadcrumbSchema(crumbs), faqSchema(allFaqs)]}
+>
+  <div class="wrap page-hero">
+    <Breadcrumbs items={crumbs} />
+    <h1>Questions, answered.</h1>
+    <p class="lede">
+      What things cost, how long approvals take, what you actually receive, and what we can tell
+      you about your block before you spend anything.
+    </p>
+  </div>
+
+  <section class="section faq-page">
+    <div class="wrap">
+      {
+        faqGroups.map((group) => (
+          <section class="group">
+            <h2>{group.title}</h2>
+            <div class="group__items">
+              {group.faqs.map((f) => (
+                <details>
+                  <summary><h3>{f.question}</h3></summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+
+      <p class="still">
+        Still have a question? <a href="/contact" class="link">Ask us directly</a>, or call
+        <a href={`tel:${site.phoneHref}`} class="link">{site.phone}</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>
+
+<style>
+  .faq-page { padding-top: 0; }
+  .group { display: grid; gap: var(--space-lg); grid-template-columns: 1fr; padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--line); }
+  @media (min-width: 900px) { .group { grid-template-columns: 1fr 2fr; gap: var(--space-3xl); align-items: start; } }
+  .group h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); margin: 0; position: sticky; top: calc(var(--header-h) + var(--space-lg)); }
+  @media (max-width: 899px) { .group h2 { position: static; } }
+  details { border-bottom: var(--rule-hair) solid var(--line); }
+  details:first-child { border-top: var(--rule-hair) solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: var(--space-lg); align-items: center; padding: var(--space-lg) 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: clamp(1.15rem, 1.5vw, 1.4rem); margin: 0; }
+  summary::after { content: '+'; font-size: 1.5rem; font-weight: 300; line-height: 1; transition: transform var(--dur-short) var(--ease); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 var(--space-lg); color: var(--muted); max-width: 64ch; }
+  .still { margin-top: var(--space-2xl); color: var(--muted); }
+</style>
