@@ -3,12 +3,12 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Process from '../components/Process.astro';
+import Portrait from '../components/Portrait.astro';
 import Testimonials from '../components/Testimonials.astro';
 import CtaSection from '../components/CtaSection.astro';
 import { site } from '../data/site';
 import { absoluteUrl, breadcrumbSchema, orgId } from '../lib/seo';
 import studioImg from '../assets/site/studio.jpg';
-import founderImg from '../assets/site/founder.jpg';
 
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -73,7 +73,7 @@ const personSchema = {
   <section class="section section--deep">
     <div class="wrap story founder">
       <div class="founder__img" data-reveal>
-        <Image src={founderImg} alt={`${site.founder.name}, ${site.founder.role}`} widths={[500, 900]} sizes="(min-width: 900px) 45vw, 100vw" loading="lazy" />
+        <Portrait name={site.founder.name} role={site.founder.role} sizes="(min-width: 900px) 45vw, 100vw" widths={[500, 900]} />
       </div>
       <div>
         <h2>{site.founder.name}</h2>
@@ -91,7 +91,8 @@ const personSchema = {
       </div>
       <ul class="team">
         {site.team.map((m) => (
-          <li>
+          <li data-reveal>
+            <Portrait name={m.name} role={m.role} />
             <h3>{m.name}</h3>
             <p>{m.role}</p>
           </li>
@@ -138,7 +139,8 @@ const personSchema = {
   .creds { list-style: none; padding: 0; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
   .team { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xl) var(--space-lg); grid-template-columns: 1fr; }
   @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
-  .team li { border-top: var(--rule-hair) solid var(--line); padding-top: var(--space-lg); }
+  .team li { border-top: none; padding-top: 0; }
+  .team h3 { margin-top: var(--space-md); }
   .team h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); margin: 0 0 var(--space-3xs); }
   .team p { margin: 0; color: var(--muted); }
   .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
