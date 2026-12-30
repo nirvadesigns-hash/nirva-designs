@@ -11,7 +11,6 @@ import { services } from '../data/services';
           <span class="row__n">{String(i + 1).padStart(2, '0')}</span>
           <span class="row__title">{s.navLabel}</span>
           <span class="row__copy">{s.cardText}</span>
-          <span class="row__arrow" aria-hidden="true">↗</span>
         </a>
       </li>
     ))
@@ -20,15 +19,13 @@ import { services } from '../data/services';
 
 <style>
   .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li { border-top: 1px solid rgba(255, 255, 255, 0.16); }
-  .rows li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
-  .row { display: grid; grid-template-columns: 40px 1fr 30px; gap: 8px 20px; padding: 28px 0; align-items: baseline; }
-  @media (min-width: 900px) { .row { grid-template-columns: 70px 1fr 2fr 40px; gap: 25px; } }
-  .row__n { font-size: 12px; color: rgba(255, 255, 255, 0.4); }
+  .rows li { border-top: 1px solid var(--on-dark-rule); }
+  .rows li:last-child { border-bottom: 1px solid var(--on-dark-rule); }
+  .row { display: grid; grid-template-columns: 40px 1fr; gap: 8px 20px; padding: 28px 0; align-items: baseline; }
+  @media (min-width: 900px) { .row { grid-template-columns: 70px 1fr 2fr; gap: 25px; } }
+  .row__n { font-size: 12px; color: var(--on-dark-2); }
   .row__title { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.4rem); line-height: 1; letter-spacing: -0.02em; transition: transform 0.5s var(--ease); }
-  .row__copy { color: rgba(255, 255, 255, 0.63); grid-column: 2 / -2; }
+  .row__copy { color: var(--on-dark-2); grid-column: 2 / -2; }
   @media (min-width: 900px) { .row__copy { grid-column: auto; } }
-  .row__arrow { grid-row: 1; grid-column: -2; text-align: right; transition: transform 0.4s var(--ease); }
   .row:hover .row__title { transform: translateX(8px); }
-  .row:hover .row__arrow { transform: translate(3px, -3px); }
 </style>

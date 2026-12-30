@@ -70,7 +70,7 @@ const buildings = {
     <path d="M760 1500 Q 780 900 1200 880 Q 1620 900 1640 1500 Z" fill="${p.b}" opacity="0.8"/>`,
 };
 
-function svg(kind, paletteName, label) {
+function svg(kind, paletteName) {
   const p = palettes[paletteName];
   const landscape = kind !== 'interior' && kind !== 'portrait';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500">
@@ -79,7 +79,6 @@ function svg(kind, paletteName, label) {
   ${landscape ? `<rect x="0" y="1180" width="2400" height="320" fill="${p.ground}"/>
   ${tree(300, 1180, 2.2, '#4d5d45')}${tree(2120, 1180, 2.6, '#56664c')}${tree(460, 1180, 1.4, '#62735a')}` : ''}
   ${buildings[kind](p)}
-  <text x="60" y="1450" font-family="Arial, sans-serif" font-size="30" letter-spacing="6" fill="#ffffff" opacity="0.75">${label}</text>
 </svg>`;
 }
 
@@ -111,7 +110,7 @@ const jobs = [
 
 for (const [out, kind, palette] of jobs) {
   await mkdir(dirname(out), { recursive: true });
-  await sharp(Buffer.from(svg(kind, palette, 'PLACEHOLDER — REPLACE WITH PROJECT PHOTOGRAPHY')))
+  await sharp(Buffer.from(svg(kind, palette)))
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(out);
   console.log('wrote', out);

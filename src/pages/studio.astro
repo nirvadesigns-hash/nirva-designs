@@ -41,7 +41,6 @@ const personSchema = {
 >
   <div class="wrap page-hero">
     <Breadcrumbs items={crumbs} />
-    <span class="eyebrow">The studio</span>
     <h1>Design starts with listening.</h1>
     <p class="lede">{site.name} is a Sydney building design studio focused on creating considered homes, and places for children, for the way people actually live.</p>
   </div>
@@ -51,7 +50,6 @@ const personSchema = {
       <Image src={studioImg} alt="Light-filled living space" widths={[700, 1100, 1600]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" />
     </div>
     <div class="split__copy">
-      <span class="eyebrow">Our approach</span>
       <h2>Quietly confident design.</h2>
       <p class="lede">We believe the best homes are not designed around trends. They’re designed around people, place, light, movement and the moments that make everyday life feel good.</p>
       <p class="lede">Our work brings together design thinking, practical planning and a clear approval pathway.</p>
@@ -78,7 +76,6 @@ const personSchema = {
         <Image src={founderImg} alt={`${site.founder.name}, ${site.founder.role}`} widths={[500, 900]} sizes="(min-width: 900px) 45vw, 100vw" loading="lazy" />
       </div>
       <div>
-        <span class="eyebrow">The founder</span>
         <h2>{site.founder.name}</h2>
         <p class="role">{site.founder.role}</p>
         <p class="lede">{site.founder.bio}</p>
@@ -90,7 +87,6 @@ const personSchema = {
   <section class="section">
     <div class="wrap process-grid">
       <div>
-        <span class="eyebrow">How we work</span>
         <h2>A clear process makes better design.</h2>
       </div>
       <Process />
@@ -122,7 +118,7 @@ const personSchema = {
   .founder__img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper); }
   .founder__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .founder h2 { margin-bottom: 6px; }
-  .role { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  .role { font-size: var(--text-sm); letter-spacing: 0; color: var(--muted); margin-bottom: 24px; }
   .creds { list-style: none; padding: 0; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
   .process-grid { display: grid; gap: 48px clamp(40px, 7vw, 100px); grid-template-columns: 1fr; }
   @media (min-width: 1000px) { .process-grid { grid-template-columns: 1fr 1.35fr; } }

@@ -27,7 +27,6 @@ const mapQuery = encodeURIComponent(`${site.name}, ${a.street}, ${a.suburb} ${a.
 >
   <div class="wrap page-hero">
     <Breadcrumbs items={crumbs} />
-    <span class="eyebrow">Start your project</span>
     <h1>Tell us a little about what you’re planning.</h1>
     <p class="lede">Start with the essentials. We’ll reply within one business day, and learn more about the project when we speak.</p>
   </div>
@@ -52,7 +51,7 @@ const mapQuery = encodeURIComponent(`${site.name}, ${a.street}, ${a.suburb} ${a.
             <dt>Studio</dt>
             <dd>
               {a.street}<br />{a.suburb} {a.state} {a.postcode}<br />
-              <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener" class="link">Directions ↗</a>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener" class="link">Directions</a>
             </dd>
           </div>
           <div>

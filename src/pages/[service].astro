@@ -45,12 +45,11 @@ const crumbs = [
 >
   <div class="wrap page-hero">
     <Breadcrumbs items={crumbs} />
-    <span class="eyebrow">Services · {s.eyebrow}</span>
     <h1>{s.headline}</h1>
     <p class="lede">{s.intro}</p>
     <div class="actions">
-      <a href="#start" class="btn btn--dark">Start your project ↗</a>
-      {projects.length > 0 && <a href="#projects" class="link">See related projects ↗</a>}
+      <a href="#start" class="btn btn--dark">Start your project</a>
+      {projects.length > 0 && <a href="#projects" class="link">See related projects</a>}
     </div>
   </div>
 
@@ -61,7 +60,6 @@ const crumbs = [
   <section class="section">
     <div class="wrap story">
       <div>
-        <span class="eyebrow">What’s included</span>
         <h2>A considered design journey.</h2>
       </div>
       <dl class="detail-list offer">
@@ -80,7 +78,6 @@ const crumbs = [
   <section class="section section--deep">
     <div class="wrap story">
       <div>
-        <span class="eyebrow">Before you start</span>
         <h2>Worth knowing early.</h2>
       </div>
       <div class="consider">
@@ -102,10 +99,9 @@ const crumbs = [
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="eyebrow">Selected work</span>
               <h2 id="projects-title">{s.navLabel} projects.</h2>
             </div>
-            <a href="/projects" class="link">All projects ↗</a>
+            <a href="/projects" class="link">All projects</a>
           </div>
           <div class="related">
             {projects.map((p) => <ProjectCard project={p} />)}

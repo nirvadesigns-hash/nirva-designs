@@ -5,13 +5,12 @@ import { services } from '../data/services';
 
 <BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
   <div class="wrap page-hero nf">
-    <span class="eyebrow">404</span>
     <h1>This page has moved, or never existed.</h1>
     <p class="lede">Try one of these instead:</p>
     <ul>
-      {services.map((s) => <li><a href={`/${s.slug}`} class="link">{s.navLabel} ↗</a></li>)}
-      <li><a href="/projects" class="link">Projects ↗</a></li>
-      <li><a href="/contact" class="link">Start your project ↗</a></li>
+      {services.map((s) => <li><a href={`/${s.slug}`} class="link">{s.navLabel}</a></li>)}
+      <li><a href="/projects" class="link">Projects</a></li>
+      <li><a href="/contact" class="link">Start your project</a></li>
     </ul>
   </div>
 </BaseLayout>

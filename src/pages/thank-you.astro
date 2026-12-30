@@ -6,15 +6,14 @@ import { site } from '../data/site';
 
 <BaseLayout title="Thank you" description="Thanks for your enquiry." noindex>
   <div class="wrap page-hero thanks">
-    <span class="eyebrow">Enquiry received</span>
     <h1>Thank you. We’ll be in touch soon.</h1>
     <p class="lede">
       We’ve received your details and will contact you within one business day. If your project is urgent, call us on <a href={`tel:${site.phoneHref}`} class="link">{site.phone}</a>.
     </p>
     <div class="actions">
       {site.booking.url && <a href={site.booking.url} class="btn btn--dark" target="_blank" rel="noopener">{site.booking.label} now</a>}
-      <a href="/projects" class="link">Browse our projects ↗</a>
-      <a href="/journal" class="link">Read the journal ↗</a>
+      <a href="/projects" class="link">Browse our projects</a>
+      <a href="/journal" class="link">Read the journal</a>
     </div>
   </div>
 </BaseLayout>

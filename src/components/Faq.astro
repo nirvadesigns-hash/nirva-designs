@@ -3,16 +3,15 @@
 interface Props {
   faqs: { question: string; answer: string }[];
   heading?: string;
-  eyebrow?: string;
+  caption?: string;
 }
-const { faqs, heading = 'Questions, answered.', eyebrow = 'FAQs' } = Astro.props;
+const { faqs, heading = 'Questions, answered.', caption = 'FAQs' } = Astro.props;
 ---
 
 <div class="faq story">
   <div>
-    <span class="eyebrow">{eyebrow}</span>
     <h2>{heading}</h2>
-    <p class="muted">Something else on your mind? <a href="/contact" class="link">Ask us directly ↗</a></p>
+    <p class="muted">Something else on your mind? <a href="/contact" class="link">Ask us directly</a></p>
   </div>
   <div>
     {

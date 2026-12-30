@@ -58,15 +58,14 @@ const faqs = [
   <section class="hero">
     <Image src={heroImg} alt="Contemporary Sydney home designed by Nirva Designs" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="hero__img" />
     <div class="wrap hero__content">
-      <p class="hero__kicker">Sydney building design studio</p>
       <h1>
         Designs for<br />better living.
         <span class="visually-hidden"> Custom homes, duplexes, townhouses, childcare centres and interiors in Sydney.</span>
       </h1>
-      <p class="hero__lede">Thoughtful homes and places shaped around your site, your lifestyle and the way you want to live.</p>
+      <p class="hero__lede">A Sydney building design studio, shaping homes around your site and the way you live.</p>
       <div class="hero__actions">
-        <a class="link" href="/projects">Explore our work ↗</a>
-        <a class="link" href="/contact">Start your project ↗</a>
+        <a class="btn btn--light" href="/contact">Start your project</a>
+        <a class="link" href="/projects">Explore our work</a>
       </div>
     </div>
   </section>
@@ -75,13 +74,12 @@ const faqs = [
   <section class="section intro">
     <div class="wrap story">
       <div>
-        <span class="eyebrow">The Nirva approach</span>
         <h2 class="intro__title">Design is more than how a home looks.</h2>
       </div>
       <div class="intro__copy">
         <p>It is how light enters in the morning. How your family moves through the house. How spaces connect. How the home feels years after it is finished.</p>
         <p>At Nirva Designs, we create homes and places for children that balance design quality with everyday life, and we guide you clearly through approvals.</p>
-        <a class="link" href="/studio">Discover the studio ↗</a>
+        <a class="link" href="/studio">Discover the studio</a>
       </div>
     </div>
   </section>
@@ -93,10 +91,9 @@ const faqs = [
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="eyebrow">Selected work</span>
               <h2 id="work-title">Projects with a point of view.</h2>
             </div>
-            <a class="link" href="/projects">View all projects ↗</a>
+            <a class="link" href="/projects">View all projects</a>
           </div>
 
           <a class="featured" href={`/projects/${spotlight.id}`} data-reveal>
@@ -104,10 +101,10 @@ const faqs = [
               <Image src={spotlight.data.heroImage} alt={spotlight.data.heroAlt} widths={[800, 1200, 1800]} sizes="(min-width: 900px) 58vw, 100vw" loading="lazy" />
             </div>
             <div class="featured__copy">
-              <span class="eyebrow">{spotlight.data.suburb} · Sydney</span>
               <h3>{spotlight.data.title}</h3>
               <p>{spotlight.data.summary}</p>
               <div class="featured__meta">
+                <span>{spotlight.data.suburb}, Sydney</span>
                 <span>{sectorLabel(spotlight.data.sector)}</span>
                 <span>{statusLabel[spotlight.data.status]}</span>
               </div>
@@ -131,10 +128,9 @@ const faqs = [
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow">How we help</span>
-          <h2 id="services-title" class="visually-hidden">Services</h2>
+          <h2 id="services-title">How we help</h2>
         </div>
-        <a class="link" href="/services">All services ↗</a>
+        <a class="link" href="/services">All services</a>
       </div>
       <ServiceRows />
     </div>
@@ -144,7 +140,6 @@ const faqs = [
   <section class="section" aria-labelledby="process-title">
     <div class="wrap process-grid">
       <div>
-        <span class="eyebrow">From the first brief to the next chapter</span>
         <h2 id="process-title">A clear process makes better design.</h2>
         <p class="lede">We guide projects from early ideas through design development, approvals and documentation, with a process that keeps decisions clear and momentum moving.</p>
       </div>
@@ -158,10 +153,9 @@ const faqs = [
       <Image src={studioImg} alt="Light-filled living space" widths={[700, 1100, 1600]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
     </div>
     <div class="split__copy">
-      <span class="eyebrow">The studio</span>
       <h2 id="studio-title">Design starts with listening.</h2>
       <p class="lede">We believe the best homes aren’t designed around trends. They’re designed around the people who live in them, and the life they want to build.</p>
-      <a class="link" href="/studio">Meet the studio ↗</a>
+      <a class="link" href="/studio">Meet the studio</a>
     </div>
   </section>
 
@@ -177,10 +171,9 @@ const faqs = [
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="eyebrow">Journal</span>
               <h2 id="journal-title">Ideas worth bringing home.</h2>
             </div>
-            <a class="link" href="/journal">Explore the journal ↗</a>
+            <a class="link" href="/journal">Explore the journal</a>
           </div>
           <div class="posts">
             {posts.map((p) => <PostCard post={p} />)}
@@ -199,13 +192,12 @@ const faqs = [
 </BaseLayout>
 
 <style>
-  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: #fff; overflow: hidden; background: #565b54; }
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: var(--color-paper); overflow: hidden; background: var(--color-paper-2); }
   .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.62)); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--scrim-top), var(--scrim-bottom)); }
   .hero__content { position: relative; z-index: 1; padding-bottom: clamp(48px, 8vh, 88px); }
-  .hero__kicker { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 18px; }
-  .hero h1 { font-size: clamp(3.6rem, 9vw, 8.25rem); line-height: 0.86; max-width: 12ch; margin: 0; }
-  .hero__lede { max-width: 36ch; font-size: 18px; color: rgba(255, 255, 255, 0.82); margin: 24px 0 28px; }
+    .hero h1 { font-size: clamp(3.6rem, 9vw, 8.25rem); line-height: 0.86; max-width: 12ch; margin: 0; }
+  .hero__lede { max-width: 36ch; font-size: 18px; color: var(--on-dark-strong); margin: 24px 0 28px; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 32px; }
 
   .intro__title { font-size: clamp(2.75rem, 5.6vw, 5.1rem); line-height: 0.98; }
@@ -219,11 +211,11 @@ const faqs = [
   @media (min-width: 900px) { .featured__media { aspect-ratio: auto; } }
   .featured__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
   .featured:hover .featured__media :global(img) { transform: scale(1.03); }
-  .featured__copy { background: var(--olive); color: #f7f3ea; padding: clamp(32px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .featured__copy .eyebrow { color: rgba(255, 255, 255, 0.6); }
+  .featured__copy { background: var(--olive); color: var(--color-paper); padding: clamp(32px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: flex-end; }
+  .featured__copy .label { color: var(--on-dark-2); }
   .featured__copy h3 { font-size: clamp(3rem, 6vw, 5.75rem); line-height: 0.9; margin: 8px 0 24px; }
-  .featured__copy p { max-width: 32rem; color: rgba(255, 255, 255, 0.72); }
-  .featured__meta { display: flex; gap: 30px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.58); margin-top: 24px; }
+  .featured__copy p { max-width: 32rem; color: var(--on-dark-strong); }
+  .featured__meta { display: flex; gap: 30px; font-size: var(--text-sm); letter-spacing: 0; color: var(--on-dark-2); margin-top: 24px; }
 
   .stagger { display: grid; gap: 48px 30px; margin-top: clamp(80px, 10vw, 150px); grid-template-columns: 1fr; }
   @media (min-width: 900px) {

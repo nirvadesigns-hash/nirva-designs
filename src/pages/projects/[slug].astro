@@ -78,7 +78,6 @@ const projectSchema = {
   <article>
     <header class="wrap page-hero">
       <Breadcrumbs items={crumbs} />
-      <span class="eyebrow">{data.suburb} · {sectorLabel(data.sector)}</span>
       <h1>{data.title}</h1>
       <p class="lede">{data.summary}</p>
     </header>
@@ -89,7 +88,7 @@ const projectSchema = {
 
     <div class="wrap story body">
       <div>
-        <span class="eyebrow">The project</span>
+        <span class="label">The project</span>
         <dl class="detail-list">
           {facts.map(([k, v]) => (
             <div>
@@ -98,7 +97,7 @@ const projectSchema = {
             </div>
           ))}
         </dl>
-        <a href="#start" class="link body__cta">Start a similar project ↗</a>
+        <a href="#start" class="link body__cta">Start a similar project</a>
       </div>
       <div class="prose">
         <Content />
@@ -135,8 +134,8 @@ const projectSchema = {
       <section class="section">
         <div class="wrap next">
           <div>
-            <span class="eyebrow">Next project</span>
-            {service && <p><a href={`/${service.slug}`} class="link">{service.navLabel} services ↗</a></p>}
+            <span class="label">Next project</span>
+            {service && <p><a href={`/${service.slug}`} class="link">{service.navLabel} services</a></p>}
           </div>
           <ProjectCard project={next} ratio="1.6 / 1" headingLevel="h2" sizes="(min-width: 900px) 66vw, 100vw" />
         </div>
@@ -145,7 +144,7 @@ const projectSchema = {
   }
 
   <CtaSection
-    eyebrow={`Planning something similar in ${data.suburb}?`}
+    caption={`Planning something similar in ${data.suburb}?`}
     heading="Let’s start with the brief."
     defaultType={data.sector}
   />
@@ -167,7 +166,7 @@ const projectSchema = {
   .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
   .quote { margin-block: 0; }
   .quote blockquote { margin: 0 0 24px; max-width: 24ch; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
-  .quote figcaption { color: var(--muted); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .quote figcaption { color: var(--muted); font-size: var(--text-sm); letter-spacing: 0; }
   .next { display: grid; gap: 32px; }
   @media (min-width: 900px) { .next { grid-template-columns: 1fr 2fr; align-items: start; } }
 </style>

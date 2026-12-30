@@ -34,7 +34,7 @@ const isActive = (href: string) =>
 
     <div class="header__actions">
       <a class="header__phone" href={`tel:${site.phoneHref}`}>{site.phone}</a>
-      <a class="header__cta" href="/contact">Start your project ↗</a>
+      <a class="header__cta" href="/contact">Start your project</a>
       <button class="header__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="visually-hidden">Menu</span>
         <span class="bars" aria-hidden="true"></span>
@@ -50,7 +50,7 @@ const isActive = (href: string) =>
       {services.map((s) => <li><a href={`/${s.slug}`}>{s.navLabel}</a></li>)}
     </ul>
     <div class="mobile-menu__foot">
-      <a class="btn btn--dark" href="/contact">Start your project ↗</a>
+      <a class="btn btn--dark" href="/contact">Start your project</a>
       <a class="btn btn--outline" href={`tel:${site.phoneHref}`}>Call {site.phone}</a>
     </div>
   </div>
@@ -84,12 +84,12 @@ const isActive = (href: string) =>
     border-bottom: 1px solid transparent;
   }
   .header--overlay {
-    color: #fff;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+    color: var(--color-paper);
+    background: linear-gradient(180deg, var(--scrim-nav), transparent);
   }
   .header.is-scrolled,
   .header.is-open {
-    background: rgba(245, 242, 236, 0.94);
+    background: var(--paper-veil);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     color: var(--ink);
@@ -102,9 +102,9 @@ const isActive = (href: string) =>
     gap: 32px;
     height: var(--header-h);
     padding-inline: var(--gutter);
-    transition: height 0.35s var(--ease);
+    transition: transform var(--dur-long) var(--ease);
   }
-  .is-scrolled .header__inner { height: 64px; }
+  .is-scrolled .header__inner { transform: translateY(-8px) scale(0.97); transform-origin: left center; }
   .header__logo { flex: none; }
 
   .header__nav { display: none; margin-inline: auto; }
@@ -114,14 +114,16 @@ const isActive = (href: string) =>
     content: '';
     position: absolute;
     left: 0;
-    right: 100%;
+    right: 0;
     bottom: 0;
+    transform: scaleX(0);
+    transform-origin: right center;
     height: 1px;
     background: currentColor;
-    transition: right 0.35s var(--ease);
+    transition: transform var(--dur-long) var(--ease);
   }
   .header__nav a:hover::after,
-  .header__nav a[aria-current='page']::after { right: 0; }
+  .header__nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left center; }
 
   .header__actions { display: flex; align-items: center; gap: 28px; margin-left: auto; }
   .header__phone { display: none; opacity: 0.8; }

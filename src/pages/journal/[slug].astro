@@ -60,13 +60,20 @@ const articleSchema = {
   <article>
     <header class="wrap page-hero article-head">
       <Breadcrumbs items={crumbs} />
-      <span class="eyebrow">{postCategoryLabel[data.category]}</span>
       <h1>{data.title}</h1>
       <p class="lede">{data.excerpt}</p>
-      <p class="byline">
-        By {data.author} · <time datetime={data.publishedDate.toISOString()}>{formatDate(data.publishedDate)}</time>
-        {data.updatedDate && <> · Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></>}
-      </p>
+      <dl class="byline">
+        <dt>Written by</dt>
+        <dd>{data.author}</dd>
+        <dt>Published</dt>
+        <dd><time datetime={data.publishedDate.toISOString()}>{formatDate(data.publishedDate)}</time></dd>
+        {data.updatedDate && (
+          <>
+            <dt>Updated</dt>
+            <dd><time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></dd>
+          </>
+        )}
+      </dl>
     </header>
 
     <div class="wrap article-cover">
@@ -94,10 +101,10 @@ const articleSchema = {
 
       <aside class="article-aside">
         <div class="aside-card">
-          <span class="eyebrow">Talk to a designer</span>
+          <span class="label">Talk to a designer</span>
           <p>Get advice specific to your site with a free initial conversation.</p>
-          <a href="#start" class="btn btn--dark">Start your project ↗</a>
-          {service && <a href={`/${service.slug}`} class="link">{service.navLabel} services ↗</a>}
+          <a href="#start" class="btn btn--dark">Start your project</a>
+          {service && <a href={`/${service.slug}`} class="link">{service.navLabel} services</a>}
         </div>
       </aside>
     </div>
@@ -111,7 +118,7 @@ const articleSchema = {
         <div class="wrap">
           <div class="section-head">
             <h2>Keep reading.</h2>
-            <a href="/journal" class="link">All articles ↗</a>
+            <a href="/journal" class="link">All articles</a>
           </div>
           <div class="related">
             {related.map((p) => <PostCard post={p} />)}
@@ -125,7 +132,10 @@ const articleSchema = {
 <style>
   .article-head { max-width: 1100px; }
   .article-head h1 { font-size: clamp(2.8rem, 6.5vw, 5.6rem); max-width: 18ch; }
-  .byline { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 28px; }
+  .byline { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--muted); }
+  .byline dt { opacity: 0.7; }
+  .byline dt::after { content: ''; }
+  .byline dd { margin: 0 var(--space-md) 0 var(--space-3xs); color: var(--ink-soft); }
   .article-cover { aspect-ratio: 16 / 8; }
   .article-cover :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .article-body { display: grid; gap: 56px; padding-block: clamp(64px, 8vw, 110px); }
@@ -134,7 +144,7 @@ const articleSchema = {
   @media (min-width: 1000px) { .article-aside { position: sticky; top: 100px; } }
   .aside-card { background: var(--deep); padding: 36px; display: grid; gap: 18px; justify-items: start; }
   .aside-card p { margin: 0; color: var(--muted); }
-  .aside-card .eyebrow { margin: 0; }
+  .aside-card .label { margin: 0; }
   .article-faq { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
   .article-faq h3 { font-size: 1.4rem; margin-top: 1.2em; }
   .related { display: grid; gap: 56px 30px; grid-template-columns: 1fr; }
