@@ -33,7 +33,15 @@ const {
   publishedTime,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
+// `build.format: 'file'` makes Astro.url.pathname the output file path
+// (/index.html, /projects.html), so strip the extension to get the URL the
+// site actually serves. Must match the sitemap, which emits clean paths.
+const canonicalPath =
+  Astro.url.pathname
+    .replace(/\/?index\.html$/, '/')
+    .replace(/\.html$/, '')
+    .replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(canonicalPath, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const jsonLd = [organizationSchema(), websiteSchema(), ...schema].filter(Boolean);
